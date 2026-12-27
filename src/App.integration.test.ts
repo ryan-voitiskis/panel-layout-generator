@@ -46,6 +46,32 @@ describe("App", () => {
     expect(columnsAfterChange).toBe(columnsBeforeChange - 1)
   })
 
+  test("row and column buttons resize the grid after typing", async () => {
+    await rowsInput.setValue(4)
+    await columnsInput.setValue(8)
+    await wrapper.get('[aria-label="Increase rows"]').trigger("click")
+    await wrapper.get('[aria-label="Decrease columns"]').trigger("click")
+    expect(rowsInput.element.valueAsNumber).toBe(5)
+    expect(columnsInput.element.valueAsNumber).toBe(7)
+    expect(grid.findAll(".column")).toHaveLength(7)
+    expect(grid.get(".column").findAll(".panel")).toHaveLength(5)
+  })
+
+  test("dimension buttons stop at the input limits", async () => {
+    await rowsInput.setValue(2)
+    await columnsInput.setValue(49)
+    const less = wrapper.get<HTMLButtonElement>('[aria-label="Decrease rows"]')
+    const more = wrapper.get<HTMLButtonElement>(
+      '[aria-label="Increase columns"]',
+    )
+    await less.trigger("click")
+    await more.trigger("click")
+    expect(rowsInput.element.valueAsNumber).toBe(1)
+    expect(columnsInput.element.valueAsNumber).toBe(50)
+    expect(less.element.disabled).toBe(true)
+    expect(more.element.disabled).toBe(true)
+  })
+
   test("increasing grid size beyond what panels can cover displays #not_enough_panels_msg", async () => {
     expect(wrapper.find("#not_enough_panels_msg").exists()).toBe(false)
     const totalAvailablePanels = store.panelColours.reduce(

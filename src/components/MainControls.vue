@@ -1,21 +1,33 @@
 <template>
   <div class="row-col-controls">
-    <label for="number_of_rows">Rows</label>
-    <input
-      id="number_of_rows"
-      v-model.number="store.numberOfRows"
-      type="number"
-      min="1"
-      max="50"
-    />
-    <label for="number_of_columns">Columns</label>
-    <input
-      id="number_of_columns"
-      v-model.number="store.numberOfColumns"
-      type="number"
-      min="1"
-      max="50"
-    />
+    <template v-for="{ key, id, label } in dimensions" :key="key">
+      <label :for="id">{{ label }}</label>
+      <div class="dimension">
+        <button
+          type="button"
+          :aria-label="`Decrease ${label.toLowerCase()}`"
+          :disabled="store[key] <= 1"
+          @click="store[key] = step(store[key], -1)"
+        >
+          −
+        </button>
+        <input
+          :id="id"
+          v-model.number="store[key]"
+          type="number"
+          min="1"
+          :max="MAX_GRID_DIMENSION"
+        />
+        <button
+          type="button"
+          :aria-label="`Increase ${label.toLowerCase()}`"
+          :disabled="store[key] >= MAX_GRID_DIMENSION"
+          @click="store[key] = step(store[key], 1)"
+        >
+          +
+        </button>
+      </div>
+    </template>
   </div>
   <div class="colours hide-on-mobile">
     <ColourSwatch
@@ -94,7 +106,7 @@
 
 <script setup lang="ts">
   import { computed } from "vue"
-  import { useMatrixStore } from "../useMatrixStore"
+  import { MAX_GRID_DIMENSION, useMatrixStore } from "../useMatrixStore"
   import ColourSwatch from "./ColourSwatch.vue"
   import PaletteIcon from "./icons/PaletteIcon.vue"
   import ShuffleIcon from "./icons/ShuffleIcon.vue"
@@ -103,6 +115,15 @@
   import GridIcon from "./icons/GridIcon.vue"
 
   const store = useMatrixStore()
+  const dimensions = [
+    { key: "numberOfRows", id: "number_of_rows", label: "Rows" },
+    { key: "numberOfColumns", id: "number_of_columns", label: "Columns" },
+  ] as const
+
+  function step(value: number, direction: -1 | 1) {
+    const next = direction === 1 ? Math.floor(value) + 1 : Math.ceil(value) - 1
+    return Math.max(1, Math.min(MAX_GRID_DIMENSION, next))
+  }
 
   const printPage = () => window.print()
 
@@ -120,6 +141,33 @@
     gap: 10px;
     label {
       line-height: 38px;
+    }
+  }
+
+  .dimension {
+    display: grid;
+    grid-template-columns: 1fr 32px 1fr;
+    button {
+      padding: 0;
+      font-size: 22px;
+      &:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+    }
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      text-align: center;
+      font-size: 16px;
+      line-height: normal;
+      appearance: textfield;
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+      }
     }
   }
 
@@ -184,8 +232,8 @@
           margin-top: 4px;
         }
       }
+      button,
       input {
-        width: 100%;
         height: 36px;
       }
     }

@@ -6,7 +6,7 @@ import {
   normalisePanelQuantity,
 } from "./matrixGenerator"
 
-const MAX_GRID_DIMENSION = 50
+export const MAX_GRID_DIMENSION = 50
 
 const defaultPanelColours: PanelColour[] = [
   { colour: "#d26470", textColour: "#111", quantity: 20, quantityUsed: 0 },
