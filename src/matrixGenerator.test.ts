@@ -75,6 +75,34 @@ describe("generatePanelMatrix", () => {
     expectValidMatrix(matrix, 8, 12, quantities)
   })
 
+  test("lets a one-panel grid shuffle between equally stocked colours", () => {
+    const options = {
+      numberOfRows: 1,
+      numberOfColumns: 1,
+      quantities: [20, 20],
+    }
+    expect(generatePanelMatrix({ ...options, random: () => 0 })).toEqual([[0]])
+    expect(generatePanelMatrix({ ...options, random: () => 0.99 })).toEqual([
+      [1],
+    ])
+  })
+
+  test("does not reserve alternating cells for one plentiful colour", () => {
+    const quantities = [20, 20, 20, 20, 20]
+    const matrix = generatePanelMatrix({
+      numberOfRows: 4,
+      numberOfColumns: 4,
+      quantities,
+      random: seededRandom(1),
+    })
+
+    expectValidMatrix(matrix, 4, 4, quantities)
+    const evenCells = matrix.flatMap((column, x) =>
+      column.filter((_, y) => (x + y) % 2 === 0),
+    )
+    expect(new Set(evenCells).size).toBeGreaterThan(1)
+  })
+
   test("handles the tight two-colour case deterministically", () => {
     const quantities = [13, 12]
     const matrix = generatePanelMatrix({
@@ -98,6 +126,8 @@ describe("generatePanelMatrix", () => {
   })
 
   test.each([
+    { rows: 10, columns: 10, quantities: [49, 26, 25] },
+    { rows: 10, columns: 10, quantities: [49, 25, 25, 1] },
     { rows: 10, columns: 10, quantities: [50, 49, 1] },
     { rows: 10, columns: 10, quantities: [50, 25, 25] },
     { rows: 10, columns: 10, quantities: [40, 30, 30] },

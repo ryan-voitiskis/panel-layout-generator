@@ -57,16 +57,17 @@ function generateDominantCheckerboard(
   numberOfRows: number,
   numberOfColumns: number,
   available: readonly number[],
+  panelsAvailable: number,
   random: () => number,
 ): number[][] | null {
-  const dominantColour = available.reduce(
-    (highest, quantity, index) =>
-      quantity > (available[highest] ?? 0) ? index : highest,
-    0,
+  const largest = Math.max(...available)
+  const dominantColour = available.indexOf(largest)
+  // A small grid need not use half of its cells for the first colour.
+  if (
+    largest * 2 < panelsAvailable ||
+    dominantColour !== available.lastIndexOf(largest)
   )
-  const dominantCellsRequired = Math.ceil((numberOfRows * numberOfColumns) / 2)
-
-  if ((available[dominantColour] ?? 0) < dominantCellsRequired) return null
+    return null
 
   const remaining = [...available]
   remaining[dominantColour] = 0
@@ -143,6 +144,7 @@ export function generatePanelMatrix({
     numberOfRows,
     numberOfColumns,
     available,
+    panelsAvailable,
     random,
   )
   if (checkerboard) return checkerboard
@@ -162,7 +164,7 @@ export function generatePanelMatrix({
       for (let row = 0; row < numberOfRows; row += 1) {
         const colourToLeft = matrix[column - 1]?.[row]
         const colourAbove = currentColumn[row - 1]
-        const candidates = remaining
+        let candidates = remaining
           .map((quantity, index) => ({ index, quantity }))
           .filter(
             ({ index, quantity }) =>
@@ -175,23 +177,17 @@ export function generatePanelMatrix({
           break
         }
 
-        const firstCandidate = candidates[0]
-        if (firstCandidate === undefined) {
-          failed = true
-          break
+        // If weighted picks keep getting stuck, use up plentiful colours first.
+        // Random tie-breaking also lets a one-panel grid shuffle.
+        if ((column === 0 && row === 0) || attempt >= maxAttempts / 2) {
+          const highest = Math.max(
+            ...candidates.map((index) => remaining[index] ?? 0),
+          )
+          candidates = candidates.filter(
+            (index) => remaining[index] === highest,
+          )
         }
-
-        const colour =
-          column === 0 && row === 0
-            ? candidates.reduce(
-                (highest, candidate) =>
-                  (remaining[candidate] ?? 0) > (remaining[highest] ?? 0)
-                    ? candidate
-                    : highest,
-                firstCandidate,
-              )
-            : pickWeightedCandidate(candidates, remaining, random)
-
+        const colour = pickWeightedCandidate(candidates, remaining, random)
         currentColumn.push(colour)
         remaining[colour] = (remaining[colour] ?? 0) - 1
       }
