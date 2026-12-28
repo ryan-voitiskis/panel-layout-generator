@@ -44,11 +44,10 @@ describe("useMatrixStore", () => {
       store.matrix.every((column) => column.length === store.numberOfRows),
     ).toBe(true)
 
-    const panelsUsed = store.panelColours.reduce(
-      (total, colour) => total + colour.quantityUsed,
-      0,
-    )
-    expect(panelsUsed).toBe(store.numberOfRows * store.numberOfColumns)
+    const panels = store.matrix.flat()
+    store.panelColours.forEach((colour, index) => {
+      expect(colour.quantityUsed).toBe(panels.filter((i) => i === index).length)
+    })
   })
 
   test("clears a stale matrix and usage when dimensions become invalid", () => {

@@ -1,6 +1,6 @@
 import { type DOMWrapper, mount, type VueWrapper } from "@vue/test-utils"
 import { createPinia, setActivePinia } from "pinia"
-import { afterEach, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { useMatrixStore } from "../useMatrixStore"
 import AddColourForm from "./AddColourForm.vue"
 
@@ -48,6 +48,7 @@ describe("AddColourForm", () => {
   ])(
     "should set textColour appropriate to %s when color picker emits %p",
     async (data) => {
+      await vi.dynamicImportSettled()
       const mockColor = {
         to: () => ({ coords: data.srgb }),
       }

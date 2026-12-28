@@ -22,15 +22,15 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from "vue"
-  import {
-    ColorPicker,
-    type ColorChangeDetail,
-  } from "vue-accessible-color-picker"
+  import { defineAsyncComponent, ref } from "vue"
+  import type { ColorChangeDetail } from "vue-accessible-color-picker"
   import "vue-accessible-color-picker/styles"
   import { useMatrixStore } from "../useMatrixStore"
 
   const store = useMatrixStore()
+  const ColorPicker = defineAsyncComponent(
+    async () => (await import("vue-accessible-color-picker")).ColorPicker,
+  )
 
   const colour = ref("#ffa7ef")
   const textColour = ref("#111")
@@ -69,6 +69,9 @@
 <style lang="scss" scoped>
   .add-colour-form {
     width: 300px;
+    /* Reserve the picker space while the colour library loads. */
+    min-height: 300px;
+    align-content: flex-end;
     display: flex;
     flex-wrap: wrap;
   }

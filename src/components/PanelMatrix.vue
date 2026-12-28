@@ -1,74 +1,66 @@
 <template>
-  <div
-    v-for="(column, columnIndex) in matrix"
-    :key="columnIndex"
-    class="column"
-  >
+  <div id="grid">
     <div
-      v-for="(colour, rowIndex) in column"
-      :key="rowIndex"
-      class="panel"
-      :style="{ backgroundColor: panelColours[colour]?.colour }"
-      :aria-label="`Row ${rowIndex + 1}, column ${columnIndex + 1}, ${panelColours[colour]?.colour ?? 'unknown colour'}`"
-      data-test="panel"
+      v-for="(column, columnIndex) in store.matrix"
+      :key="columnIndex"
+      class="column"
     >
-      <svg
-        v-if="store.showNumbers"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-        :style="{
-          fill: panelColours[colour]?.textColour,
-        }"
+      <div
+        v-for="(colour, rowIndex) in column"
+        :key="rowIndex"
+        class="panel"
+        role="img"
+        :style="{ backgroundColor: store.panelColours[colour]?.colour }"
+        :aria-label="`Row ${rowIndex + 1}, column ${columnIndex + 1}, ${store.panelColours[colour]?.colour ?? 'unknown colour'}`"
+        data-test="panel"
       >
-        <text x="50" y="36">R:{{ rowIndex + 1 }}</text>
-        <text x="50" y="80">C:{{ columnIndex + 1 }}</text>
-      </svg>
+        <svg
+          v-if="store.showNumbers"
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          :style="{
+            fill: store.panelColours[colour]?.textColour,
+          }"
+        >
+          <text x="50" y="36">R:{{ rowIndex + 1 }}</text>
+          <text x="50" y="80">C:{{ columnIndex + 1 }}</text>
+        </svg>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import type { PanelColour } from "../interfaces/PanelColour"
   import { useMatrixStore } from "../useMatrixStore"
 
   const store = useMatrixStore()
-
-  defineProps<{
-    matrix: number[][]
-    panelColours: PanelColour[]
-    panelDimension: string
-  }>()
 </script>
 
-<style lang="scss" scoped>
-  .column {
-    --panel-size: v-bind(panelDimension);
+<style scoped>
+  #grid {
+    display: flex;
+    break-inside: avoid;
+    --panel-size: min(
+      100vw / v-bind("store.numberOfColumns"),
+      (100dvh - var(--controls-height)) / v-bind("store.numberOfRows")
+    );
+  }
 
-    @media print {
-      // In print, viewport units follow the page area inside the margins.
-      --panel-size: min(
-        100vw / v-bind("store.numberOfColumns"),
-        100vh / v-bind("store.numberOfRows")
-      );
+  .panel {
+    width: var(--panel-size);
+    height: var(--panel-size);
+  }
 
-      // An inline number label's baseline gap can add a blank page.
-      svg {
-        display: block;
-      }
-    }
+  svg {
+    /* Avoid an inline baseline gap that can add a blank page when printing. */
+    display: block;
+    font-size: 2em;
+    height: 90%;
+    width: 100%;
+  }
 
-    .panel {
-      width: var(--panel-size);
-      height: var(--panel-size);
-      svg {
-        font-size: 2em;
-        height: 90%;
-        width: 100%;
-        text {
-          text-anchor: middle;
-          dominant-baseline: middle;
-        }
-      }
-    }
+  text {
+    text-anchor: middle;
+    dominant-baseline: middle;
   }
 </style>

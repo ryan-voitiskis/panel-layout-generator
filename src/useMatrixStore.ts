@@ -6,7 +6,7 @@ import {
   normalisePanelQuantity,
 } from "./matrixGenerator"
 
-const MAX_GRID_DIMENSION = 50
+export const MAX_GRID_DIMENSION = 50
 
 const defaultPanelColours: PanelColour[] = [
   { colour: "#d26470", textColour: "#111", quantity: 20, quantityUsed: 0 },
@@ -68,15 +68,6 @@ export const useMatrixStore = defineStore("matrix", {
       }
     },
 
-    updateQuantityUsed() {
-      for (const column of this.matrix) {
-        for (const colourIndex of column) {
-          const panelColour = this.panelColours[colourIndex]
-          if (panelColour) panelColour.quantityUsed += 1
-        }
-      }
-    },
-
     attemptGenerateMatrix() {
       this.resetGeneration()
 
@@ -113,18 +104,26 @@ export const useMatrixStore = defineStore("matrix", {
         return
       }
 
-      this.matrix = generatePanelMatrix({
+      const matrix = generatePanelMatrix({
         numberOfRows: this.numberOfRows,
         numberOfColumns: this.numberOfColumns,
         quantities,
       })
 
-      if (this.matrix.length === 0) {
+      if (matrix.length === 0) {
         this.generateFailed = true
         return
       }
 
-      this.updateQuantityUsed()
+      // Count before publishing the grid so only the totals are reactive.
+      const counts = quantities.map(() => 0)
+      for (const column of matrix) {
+        for (const index of column) counts[index]!++
+      }
+      this.panelColours.forEach((colour, index) => {
+        colour.quantityUsed = counts[index]!
+      })
+      this.matrix = matrix
     },
   },
 })

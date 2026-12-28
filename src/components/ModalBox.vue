@@ -123,12 +123,6 @@
       flex-direction: column;
       width: v-bind(width);
       margin: 10px;
-      &.dynamic {
-        max-height: calc(100% - 20px);
-      }
-      &.full {
-        height: calc(100% - 20px);
-      }
     }
   }
 
@@ -161,12 +155,6 @@
     display: flex;
     justify-content: end;
     border-radius: 0 0 10px 10px;
-    button[type="reset"] {
-      margin-right: auto;
-    }
-    button.primary {
-      margin-top: unset;
-    }
   }
 
   @media screen and (max-width: 768px) {

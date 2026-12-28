@@ -73,10 +73,7 @@ function generateDominantCheckerboard(
   remaining[dominantColour] = 0
   const matrix = Array.from({ length: numberOfColumns }, () => [] as number[])
 
-  for (let column = 0; column < numberOfColumns; column += 1) {
-    const currentColumn = matrix[column]
-    if (!currentColumn) return null
-
+  for (const [column, currentColumn] of matrix.entries()) {
     for (let row = 0; row < numberOfRows; row += 1) {
       if ((column + row) % 2 === 0) {
         currentColumn.push(dominantColour)
@@ -149,33 +146,22 @@ export function generatePanelMatrix({
   )
   if (checkerboard) return checkerboard
 
-  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+  const colours = available.map((_, index) => index)
+  attempts: for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const remaining = [...available]
     const matrix = Array.from({ length: numberOfColumns }, () => [] as number[])
-    let failed = false
 
-    for (let column = 0; column < numberOfColumns && !failed; column += 1) {
-      const currentColumn = matrix[column]
-      if (!currentColumn) {
-        failed = true
-        break
-      }
-
+    for (const [column, currentColumn] of matrix.entries()) {
       for (let row = 0; row < numberOfRows; row += 1) {
         const colourToLeft = matrix[column - 1]?.[row]
         const colourAbove = currentColumn[row - 1]
-        let candidates = remaining
-          .map((quantity, index) => ({ index, quantity }))
-          .filter(
-            ({ index, quantity }) =>
-              quantity > 0 && index !== colourToLeft && index !== colourAbove,
-          )
-          .map(({ index }) => index)
-
-        if (candidates.length === 0) {
-          failed = true
-          break
-        }
+        let candidates = colours.filter(
+          (index) =>
+            index !== colourToLeft &&
+            index !== colourAbove &&
+            remaining[index]! > 0,
+        )
+        if (candidates.length === 0) continue attempts
 
         // If weighted picks keep getting stuck, use up plentiful colours first.
         // Random tie-breaking also lets a one-panel grid shuffle.
@@ -193,7 +179,7 @@ export function generatePanelMatrix({
       }
     }
 
-    if (!failed) return matrix
+    return matrix
   }
 
   return []
