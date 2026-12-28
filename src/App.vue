@@ -1,5 +1,5 @@
 <template>
-  <div class="app">
+  <div class="app" :inert="modalOpen || undefined">
     <div class="controls">
       <MainControls />
     </div>
@@ -61,6 +61,9 @@
 
   const CONTROLS_HEIGHT = 140
   const store = useMatrixStore()
+  const modalOpen = computed(
+    () => store.showColourPicker || store.showAbout || store.showColourControls,
+  )
 
   const viewport = reactive({
     height: window.innerHeight,

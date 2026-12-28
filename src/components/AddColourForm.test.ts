@@ -27,6 +27,11 @@ describe("AddColourForm", () => {
     expect(store.panelColours.length).toBe(panelColoursLength + 1)
   })
 
+  test.each(["", "0", "1.5", "1001"])("rejects quantity %j", async (value) => {
+    await quantityInput.setValue(value)
+    expect(wrapper.get("form").element.checkValidity()).toBe(false)
+  })
+
   test("submitting adds colour to store with correct quantity", async () => {
     await quantityInput.setValue(128)
     await wrapper.find("form").trigger("submit")

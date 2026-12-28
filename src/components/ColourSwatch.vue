@@ -14,7 +14,7 @@
       :id="quantityInputId"
       :value="colour.quantity"
       min="0"
-      max="999"
+      max="1000"
       type="number"
       @change="updateQuantity"
     />
@@ -23,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from "vue"
+  import { computed, useId } from "vue"
   import type { PanelColour } from "../interfaces/PanelColour"
   import { useMatrixStore } from "../useMatrixStore"
   import XIcon from "./icons/XIcon.vue"
@@ -36,7 +36,7 @@
   }>()
 
   const textColour = computed(() => props.colour.textColour)
-  const quantityInputId = computed(() => `colour-${props.index}-quantity`)
+  const quantityInputId = useId()
 
   function updateQuantity(event: Event) {
     const input = event.currentTarget as HTMLInputElement

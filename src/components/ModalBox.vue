@@ -1,13 +1,26 @@
 <template>
   <div class="modal-backdrop" @click.self="$emit('close')">
-    <div class="modal" role="dialog" aria-modal="true" :aria-label="label">
+    <div
+      ref="dialog"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="label"
+      @keydown.tab="cycleFocus"
+    >
       <slot />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { onMounted, onBeforeUnmount, onActivated, onDeactivated } from "vue"
+  import {
+    onMounted,
+    onBeforeUnmount,
+    onActivated,
+    onDeactivated,
+    useTemplateRef,
+  } from "vue"
 
   export interface Props {
     label: string
@@ -22,6 +35,8 @@
     close: []
   }>()
 
+  const dialog = useTemplateRef<HTMLDivElement>("dialog")
+  let opener: HTMLElement | null = null
   let isActive = false
   let previousBodyOverflow = ""
 
@@ -29,13 +44,42 @@
     if (event.key === "Escape") emit("close")
   }
 
+  function cycleFocus(event: KeyboardEvent) {
+    if (event.ctrlKey || event.altKey || event.metaKey || !dialog.value) return
+
+    // The colour list can change while the dialog is open.
+    const controls = Array.from(
+      dialog.value.querySelectorAll<HTMLElement>(
+        "button, input, a[href], [tabindex]",
+      ),
+    ).filter(
+      (el) =>
+        el.tabIndex >= 0 &&
+        !el.matches(":disabled") &&
+        el.getClientRects().length,
+    )
+    const current = controls.findIndex((el) => el === document.activeElement)
+    const next = event.shiftKey
+      ? (controls[current - 1] ?? controls.at(-1))
+      : (controls[current + 1] ?? controls[0])
+    if (next) {
+      event.preventDefault()
+      next.focus()
+    }
+  }
+
   function activateModal() {
     if (isActive) return
 
     isActive = true
+    opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
     previousBodyOverflow = document.body.style.overflow
     document.body.addEventListener("keydown", escapeClose)
     document.body.style.overflow = "hidden"
+    dialog.value?.querySelector<HTMLButtonElement>(".close")?.focus()
   }
 
   function deactivateModal() {
@@ -44,6 +88,8 @@
     isActive = false
     document.body.style.overflow = previousBodyOverflow
     document.body.removeEventListener("keydown", escapeClose)
+    opener?.focus()
+    opener = null
   }
 
   onMounted(activateModal)

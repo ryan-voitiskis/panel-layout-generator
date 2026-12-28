@@ -11,7 +11,8 @@ Built with Vue 3, Pinia, TypeScript, and Vite.
 
 ## Local development
 
-Node.js 24 is required.
+Use Node.js 26, the version in `.node-version` used by CI and Netlify.
+Node.js 24.15 or later in the 24.x series also works.
 
 ```sh
 npm ci

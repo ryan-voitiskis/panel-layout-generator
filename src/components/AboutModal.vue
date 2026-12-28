@@ -10,7 +10,7 @@
       <XIcon />
     </button>
   </div>
-  <div class="modal-body">
+  <div class="modal-body" tabindex="0">
     <p>
       Welcome to Panel layout generator, a simple web application for generating
       a grid pattern of squares with user-defined colours and dimensions!
