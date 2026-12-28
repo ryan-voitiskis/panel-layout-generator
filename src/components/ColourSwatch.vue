@@ -1,5 +1,8 @@
 <template>
-  <div class="colour-swatch" :style="{ backgroundColor: colour.colour }">
+  <div
+    class="colour-swatch"
+    :style="{ backgroundColor: colour.colour, color: colour.textColour }"
+  >
     <span class="hex">{{ colour.colour }}</span>
     <button
       type="button"
@@ -23,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, useId } from "vue"
+  import { useId } from "vue"
   import type { PanelColour } from "../interfaces/PanelColour"
   import { useMatrixStore } from "../useMatrixStore"
   import XIcon from "./icons/XIcon.vue"
@@ -35,7 +38,6 @@
     index: number
   }>()
 
-  const textColour = computed(() => props.colour.textColour)
   const quantityInputId = useId()
 
   function updateQuantity(event: Event) {
@@ -61,14 +63,12 @@
       font-style: italic;
 
       display: block;
-      color: v-bind(textColour);
     }
     .used {
       grid-area: 2 / 1 / 3 / 3;
       align-self: center;
       text-align: center;
       display: block;
-      color: v-bind(textColour);
     }
     label {
       grid-area: 3 / 1 / 4 / 2;
@@ -76,7 +76,6 @@
       justify-self: flex-start;
       margin-left: 10px;
       margin-bottom: 10px;
-      color: v-bind(textColour);
     }
     input {
       border: none;
@@ -88,7 +87,7 @@
       width: 74px;
     }
     .remove {
-      color: v-bind(textColour);
+      color: inherit;
       grid-area: 1 / 1 / 2 / 3;
       background: transparent;
       border-radius: 0;

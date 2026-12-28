@@ -73,20 +73,59 @@ describe("App", () => {
     expect(document.activeElement).toBe(first.element)
   })
 
-  test("changing number of rows input updates panel matrix", async () => {
-    const rowsBeforeChange = grid.find(".column").findAll(".panel").length
-    expect(rowsBeforeChange).toBe(rowsInput.element.valueAsNumber)
-    await rowsInput.setValue(rowsBeforeChange - 1)
-    const rowsAfterChange = grid.find(".column").findAll(".panel").length
-    expect(rowsAfterChange).toBe(rowsBeforeChange - 1)
-  })
+  test.each(["rows", "columns"])(
+    "stepping %s after typing changes only that dimension and stops at 1 and 50",
+    async (dimension) => {
+      const rows = dimension === "rows"
+      const input = rows ? rowsInput : columnsInput
+      const other = rows ? columnsInput : rowsInput
+      const decrease = wrapper.get<HTMLButtonElement>(
+        `[aria-label="Decrease ${dimension}"]`,
+      )
+      const increase = wrapper.get<HTMLButtonElement>(
+        `[aria-label="Increase ${dimension}"]`,
+      )
 
-  test("changing number of columns input updates panel matrix", async () => {
-    const columnsBeforeChange = grid.findAll(".column").length
-    expect(columnsBeforeChange).toBe(columnsInput.element.valueAsNumber)
-    await columnsInput.setValue(columnsBeforeChange - 1)
-    const columnsAfterChange = grid.findAll(".column").length
-    expect(columnsAfterChange).toBe(columnsBeforeChange - 1)
+      function checkSize(size: number) {
+        expect(input.element.valueAsNumber).toBe(size)
+        expect(other.element.valueAsNumber).toBe(2)
+        expect(grid.findAll(".column")).toHaveLength(rows ? 2 : size)
+        expect(grid.get(".column").findAll(".panel")).toHaveLength(
+          rows ? size : 2,
+        )
+      }
+
+      await other.setValue(2)
+      await input.setValue(2)
+      checkSize(2)
+      await decrease.trigger("click")
+      checkSize(1)
+      expect(decrease.element.disabled).toBe(true)
+      await increase.trigger("click")
+      checkSize(2)
+
+      await input.setValue(49)
+      await increase.trigger("click")
+      checkSize(50)
+      expect(increase.element.disabled).toBe(true)
+      await decrease.trigger("click")
+      checkSize(49)
+    },
+  )
+
+  test("the buttons recover from incomplete and invalid input", async () => {
+    const increase = wrapper.get('[aria-label="Increase rows"]')
+    const decrease = wrapper.get('[aria-label="Decrease rows"]')
+    await rowsInput.setValue("")
+    expect(grid.find(".panel").exists()).toBe(false)
+    await increase.trigger("click")
+    expect(rowsInput.element.valueAsNumber).toBe(1)
+    await rowsInput.setValue(4.5)
+    await decrease.trigger("click")
+    expect(rowsInput.element.valueAsNumber).toBe(4)
+    await rowsInput.setValue(99)
+    await decrease.trigger("click")
+    expect(rowsInput.element.valueAsNumber).toBe(50)
   })
 
   test("increasing grid size beyond what panels can cover displays #not_enough_panels_msg", async () => {
