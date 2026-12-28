@@ -42,9 +42,24 @@
 
 <style lang="scss" scoped>
   .column {
+    --panel-size: v-bind(panelDimension);
+
+    @media print {
+      // In print, viewport units follow the page area inside the margins.
+      --panel-size: min(
+        100vw / v-bind("store.numberOfColumns"),
+        100vh / v-bind("store.numberOfRows")
+      );
+
+      // An inline number label's baseline gap can add a blank page.
+      svg {
+        display: block;
+      }
+    }
+
     .panel {
-      width: v-bind(panelDimension);
-      height: v-bind(panelDimension);
+      width: var(--panel-size);
+      height: var(--panel-size);
       svg {
         font-size: 2em;
         height: 90%;
