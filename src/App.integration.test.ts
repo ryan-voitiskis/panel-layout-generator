@@ -17,7 +17,7 @@ describe("App", () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     store = useMatrixStore()
-    wrapper = mount(App)
+    wrapper = mount(App, { attachTo: document.body })
 
     toggleNumbersButton = wrapper.find("#toggle_numbers")
     shuffleButton = wrapper.find("#shuffle")
@@ -28,6 +28,49 @@ describe("App", () => {
 
   afterEach(() => {
     wrapper.unmount()
+  })
+
+  test("mobile swatch labels target their own quantity inputs", async () => {
+    await wrapper.get("#open_edit_colours").trigger("click")
+    const swatches = wrapper.findAll(".modal .colour-swatch")
+    expect(swatches).toHaveLength(store.panelColours.length)
+    for (const swatch of swatches) {
+      expect(swatch.get("label").element.control).toBe(
+        swatch.get("input").element,
+      )
+    }
+  })
+
+  test.each(["#open_about", "#open_add_colour", "#open_edit_colours"])(
+    "moves focus into the dialog and returns it to %s on close",
+    async (selector) => {
+      const opener = wrapper.get<HTMLButtonElement>(selector)
+      opener.element.focus()
+      await opener.trigger("click")
+      expect(document.activeElement).toBe(wrapper.get(".modal .close").element)
+      expect(wrapper.get(".app").attributes("inert")).toBeDefined()
+
+      await wrapper.get(".modal .close").trigger("click")
+      expect(document.activeElement).toBe(opener.element)
+      expect(wrapper.get(".app").attributes("inert")).toBeUndefined()
+    },
+  )
+
+  test("Tab wraps in both directions between visible dialog controls", async () => {
+    await wrapper.get("#open_about").trigger("click")
+    const first = wrapper.get(".modal-header .close")
+    const last = wrapper.get(".modal-footer .close")
+    // jsdom does not lay out elements. Only these buttons have visible boxes here.
+    for (const button of [first, last]) {
+      Object.defineProperty(button.element, "getClientRects", {
+        value: () => [new DOMRect(0, 0, 38, 38)],
+      })
+    }
+
+    await first.trigger("keydown", { key: "Tab", shiftKey: true })
+    expect(document.activeElement).toBe(last.element)
+    await last.trigger("keydown", { key: "Tab" })
+    expect(document.activeElement).toBe(first.element)
   })
 
   test("changing number of rows input updates panel matrix", async () => {

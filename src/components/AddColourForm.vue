@@ -12,6 +12,7 @@
         id="quantity"
         v-model.number="quantity"
         type="number"
+        required
         min="1"
         max="1000"
       />
